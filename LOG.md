@@ -58,3 +58,8 @@
 - Did: scheduled health.sh with cron (every 5 min), logging output and exit code to ~/health.log
 - Broke: a typo in the script path (helth.sh) failed every minute with no visible error; cron's journal only said "No MTA installed, discarding output"
 - Learned: cron discards output unless I redirect it with >> file 2>&1, and its log shows a job started, not whether it worked; logging $? gave exit=127 for "command not found"
+
+# Day 14 · Build day
+- Did: shipped Project 1 (health.sh, cron, a systemd oneshot service, README, screenshot) and pushed it to GitHub over SSH
+- Broke: git push README.md failed because Git read "README.md" as a remote name; then GitHub and my laptop had diverged, so I had to pull --rebase before pushing; the screenshot name didn't match the README link
+- Learned: git push takes <remote> <branch>, a rebase puts local commits on top of remote ones, and a oneshot service shows inactive (dead) after success
