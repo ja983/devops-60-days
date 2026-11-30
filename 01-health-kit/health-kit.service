@@ -1,0 +1,7 @@
+[Unit]
+Description=Health kit report (Project 1)
+
+[Service]
+Type=oneshot
+User=jaykal
+ExecStart=/home/jaykal/devops-60-days/01-health-kit/health.sh
