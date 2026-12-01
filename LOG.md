@@ -66,4 +66,5 @@
 
 # Day 15 · Incident day
 - Did: Investigated payment-service failing to start with only "Permission denied" in its log. Read the unit file (User=paysvc, ExecStart=/usr/local/sbin/payment-service) and the config (ledger = /var/lib/payment-service/ledger.db), then checked ownership and permissions along both paths.
+- Broke: <Part 1: the one cause, e.g. "<path> had <owner/mode>, so paysvc couldn't <execute/read> it">. After it started, settlements went through but the ledger stayed empty because <Part 2: e.g. "paysvc couldn't write to /var/lib/payment-service">.
 - Learned: A bare "Permission denied" doesn't say which path or which user. I found out by reading the unit file and checking every path against User= with namei -l, and by fixing the smallest thing rather than reaching for chmod 777.
