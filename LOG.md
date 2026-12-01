@@ -63,3 +63,7 @@
 - Did: shipped Project 1 (health.sh, cron, a systemd oneshot service, README, screenshot) and pushed it to GitHub over SSH
 - Broke: git push README.md failed because Git read "README.md" as a remote name; then GitHub and my laptop had diverged, so I had to pull --rebase before pushing; the screenshot name didn't match the README link
 - Learned: git push takes <remote> <branch>, a rebase puts local commits on top of remote ones, and a oneshot service shows inactive (dead) after success
+
+# Day 15 · Incident day
+- Did: Investigated payment-service failing to start with only "Permission denied" in its log. Read the unit file (User=paysvc, ExecStart=/usr/local/sbin/payment-service) and the config (ledger = /var/lib/payment-service/ledger.db), then checked ownership and permissions along both paths.
+- Learned: A bare "Permission denied" doesn't say which path or which user. I found out by reading the unit file and checking every path against User= with namei -l, and by fixing the smallest thing rather than reaching for chmod 777.
