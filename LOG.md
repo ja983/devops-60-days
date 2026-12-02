@@ -68,3 +68,20 @@
 - Did: Investigated payment-service failing to start with only "Permission denied" in its log. Read the unit file (User=paysvc, ExecStart=/usr/local/sbin/payment-service) and the config (ledger = /var/lib/payment-service/ledger.db), then checked ownership and permissions along both paths.
 - Broke: <Part 1: the one cause, e.g. "<path> had <owner/mode>, so paysvc couldn't <execute/read> it">. After it started, settlements went through but the ledger stayed empty because <Part 2: e.g. "paysvc couldn't write to /var/lib/payment-service">.
 - Learned: A bare "Permission denied" doesn't say which path or which user. I found out by reading the unit file and checking every path against User= with namei -l, and by fixing the smallest thing rather than reaching for chmod 777.
+
+## Day 16 : How the internet works
+
+**Lesson, in my words:**
+- A client asks and a server answers; the roles can swap on the next call.
+- A LAN is local; a WAN connects sites.
+- A switch works within a network; a router connects networks.
+- Data → segment (ports) → packet (IPs) → frame (MACs).
+
+**Opening a website:**
+I type a URL, and first my computer needs to find the IP address using DNS.
+Then it connects to port 443 using TCP. TLS verifies the server's certificate
+and sets up encryption. My browser sends an HTTP request, the server returns
+a response, and the browser displays the page.
+
+**Troubleshooting:**
+Read the error, then check in order: DNS, connection, TLS, HTTP status.
