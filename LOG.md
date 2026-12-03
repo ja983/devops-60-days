@@ -85,3 +85,8 @@ a response, and the browser displays the page.
 
 **Troubleshooting:**
 Read the error, then check in order: DNS, connection, TLS, HTTP status.
+
+## Day 17 : IP addresses and subnets
+
+- Did: Listed addresses on three network namespaces, classified six IPs, and served a web page from 10.0.0.1:8080 to the client at 10.0.0.2.
+- Learned: Private ranges are 10/8, 172.16/12 and 192.168/16; 127/8 is loopback. 172.32.0.1 is public. A server answers only on the address it is bound to.
