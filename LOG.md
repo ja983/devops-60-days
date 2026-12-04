@@ -90,3 +90,9 @@ Read the error, then check in order: DNS, connection, TLS, HTTP status.
 
 - Did: Listed addresses on three network namespaces, classified six IPs, and served a web page from 10.0.0.1:8080 to the client at 10.0.0.2.
 - Learned: Private ranges are 10/8, 172.16/12 and 192.168/16; 127/8 is loopback. 172.32.0.1 is public. A server answers only on the address it is bound to.
+
+## Day 18 : Ports and sockets
+
+- Did: Listed listening TCP ports with `ss -ltnp` on WSL. Found port 22 held by sshd (PID 338) and systemd (PID 1). Ran a Python web server on 127.0.0.1:8080, matched its PID (3038) in ss and got 200 OK with curl. Caused "Address already in use" with a second server, stopped the first, then got curl exit code 7.
+- Fix: For "Address already in use", find the owner with `sudo ss -ltnp 'sport = :8080'`, check what the process is, then stop it or use another port. (Practised causing the error; did not retry the second server.)
+- Learned: sudo is needed to see processes owned by other users. 127.0.0.1 is reachable only locally, while 0.0.0.0 means all IPv4 addresses. Two servers couldn't both bind 127.0.0.1:8080. A quick connection failure is different from a timeout.
