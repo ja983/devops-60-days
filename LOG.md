@@ -96,3 +96,9 @@ Read the error, then check in order: DNS, connection, TLS, HTTP status.
 - Did: Listed listening TCP ports with `ss -ltnp` on WSL. Found port 22 held by sshd (PID 338) and systemd (PID 1). Ran a Python web server on 127.0.0.1:8080, matched its PID (3038) in ss and got 200 OK with curl. Caused "Address already in use" with a second server, stopped the first, then got curl exit code 7.
 - Fix: For "Address already in use", find the owner with `sudo ss -ltnp 'sport = :8080'`, check what the process is, then stop it or use another port. (Practised causing the error; did not retry the second server.)
 - Learned: sudo is needed to see processes owned by other users. 127.0.0.1 is reachable only locally, while 0.0.0.0 means all IPv4 addresses. Two servers couldn't both bind 127.0.0.1:8080. A quick connection failure is different from a timeout.
+
+## Day 19 : DNS
+
+- Did: Completed the DevOps Park DNS lab. Queried the lab DNS server (10.0.1.53) with `dig`: shop.lab = 10.0.2.80. www.lab is a CNAME alias of shop.lab, and the A record for shop.lab has a TTL of 300 seconds. Compared `dig` with `getent hosts` and `curl` for intranet.lab.
+- Fix: intranet.lab wasn't known to DNS. I added `10.0.2.80 intranet.lab` to the client's hosts file, then `getent hosts` and `curl` (port 8080) could reach it. `dig` still returned nothing, because it asks only DNS and ignores the hosts file.
+- Learned: A records map a name to an IPv4 address and CNAMEs map a name to another name. The TTL is how long a cache may keep an answer. `nsswitch.conf` has `hosts: files dns`, so the hosts file is checked first. `dig` and `getent` can disagree, which points to a hosts entry.
