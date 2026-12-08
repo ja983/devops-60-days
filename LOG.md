@@ -102,3 +102,9 @@ Read the error, then check in order: DNS, connection, TLS, HTTP status.
 - Did: Completed the DevOps Park DNS lab. Queried the lab DNS server (10.0.1.53) with `dig`: shop.lab = 10.0.2.80. www.lab is a CNAME alias of shop.lab, and the A record for shop.lab has a TTL of 300 seconds. Compared `dig` with `getent hosts` and `curl` for intranet.lab.
 - Fix: intranet.lab wasn't known to DNS. I added `10.0.2.80 intranet.lab` to the client's hosts file, then `getent hosts` and `curl` (port 8080) could reach it. `dig` still returned nothing, because it asks only DNS and ignores the hosts file.
 - Learned: A records map a name to an IPv4 address and CNAMEs map a name to another name. The TTL is how long a cache may keep an answer. `nsswitch.conf` has `hosts: files dns`, so the hosts file is checked first. `dig` and `getent` can disagree, which points to a hosts entry.
+
+## Day 20 : HTTP and curl
+
+- Did: Completed the DevOps Park HTTP lab. Sent a GET (200 OK) and a POST (201 Created) to the shop at 10.11.1.1:8080 with `curl -v` and read each line. Printed status codes with `curl -s -o /dev/null -w` for /, /old, /missing and /crash (200, 301, 404, 500). Compared a working request with /missing.
+- Fix: No fault to repair. Method for an error page: read the `*` lines to see if it connected, then the `<` status line. If the same request works on one path and fails on another, the problem is the path, not DNS, the network or the server process.
+- Learned: `>` lines are what curl sent, `<` lines are the server's reply, `*` lines are curl's notes. Status families: 2xx success, 3xx redirect (read `Location`), 4xx client error, 5xx server error. GET reads, POST sends data. `-d` implies POST.
