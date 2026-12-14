@@ -120,3 +120,8 @@ Read the error, then check in order: DNS, connection, TLS, HTTP status.
 - Did: Solved the lab "A can reach B but not C". Read A's routing table, traced the path with `traceroute -n -T -p 8080 10.0.3.10`, checked the router's routes and `ip_forward`, then fixed A's route and fetched C and B with curl.
 - Fix: A's route to 10.0.3.0/24 went via 10.0.1.254, which doesn't exist. I ran `ip route replace 10.0.3.0/24 via 10.0.1.1` (the real router). C then returned `server-c ok` and B still returned 200. The change is in memory only.
 - Learned: A machine sends traffic for another subnet to a gateway, so a wrong gateway means the packet never leaves. `traceroute` answering with the machine's own address and `!H` means it couldn't find the next hop locally. Check the router last, because here it was fine. Compare a working route with a failing one.
+
+## Day 23 : Firewalls
+
+- Did: Ran a firewall lab with a test server on 127.0.0.1:8081. Compared three failures: nothing listening (port 8082) gave a fast failure, exit 7. An iptables DROP rule gave a 5-second timeout, exit 28. An iptables REJECT rule gave a fast failure, exit 7, even though the server was still listening. Read the rule counters with `sudo iptables -L OUTPUT -n -v`.
+- Learned: Refused means the host answered right away. Timed out means no reply at all, as from a DROP rule, a routing problem or a dead host. A REJECT rule can look exactly like a closed port, so check `ss -ltn` for a listener and the firewall counters. Time the failure before choosing where to look.
