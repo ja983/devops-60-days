@@ -149,3 +149,10 @@ Read the error, then check in order: DNS, connection, TLS, HTTP status.
 - Did: Finished the DevOps Park lab. Read `ip addr` and `ip route` on the client (address 10.0.0.2, gateway 10.0.0.126 for 10.50.0.0/24, not the default 10.0.0.1), asked `dig @10.0.0.1 db.lab` (10.30.6.9, TTL 0), found the app port with `ss -lnt` and `nc -zv 10.0.0.1 8000-8099` (8025, 99 ports refused), then ran `tcpdump -n -i any 'tcp port 8025'` on the server. 80 packets captured, 8 connections of 10 packets each, about one per second, all from 10.0.2.196 to 10.0.2.1:8025 on interface v_batch.
 - Fix: No fault to repair. Method: use the specific route, not the default; use `ss` for the listener and `nc -z` for reachability; capture with a narrow filter and read who sends the SYNs.
 - Learned: `ip route` shows the most specific route wins. `dig` ignores /etc/hosts. A refused port answers fast, while a dropped one would time out. In a capture, `[S]`, `[S.]`, `[.]` is the handshake, `[P.]` carries data and `[F.]` closes. With `-i any` the output adds the interface and the In/Out direction. A server bound to 0.0.0.0 answers on every address it has.
+
+
+## Day 28 : Build day, Project 2 net checks
+
+- Did: Built `02-net-checks/netcheck.sh` step by step: a DNS check (`dig +short`), a port check (`nc -z -w 3`) and a certificate-expiry check (`openssl s_client | openssl x509 -checkend`). Each check prints OK or FAIL, and the script ends with a RESULT line and exit code 0 or 1. Wrote a README in the same style as Project 1. Proved each failure path: `no-such-name.invalid` (DNS), port 81 (port check) and a 36500 day window (certificate).
+- Fix: Three slips. The shebang line was lost in a paste, so I re-added it with `sed`. A block I pasted below `exit "$FAILED"` never ran even though `bash -n` said "syntax ok", so I moved `exit` to the end. `nc -z` printed its own success line, so I redirected it to /dev/null.
+- Learned: `bash -n` checks syntax, not whether code runs. A check is only trusted after I have seen it fail. The exit code (0 or 1) is what cron or a pipeline reads. `-checkend` takes seconds, so days are multiplied by 86400.
