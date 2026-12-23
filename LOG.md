@@ -156,3 +156,10 @@ Read the error, then check in order: DNS, connection, TLS, HTTP status.
 - Did: Built `02-net-checks/netcheck.sh` step by step: a DNS check (`dig +short`), a port check (`nc -z -w 3`) and a certificate-expiry check (`openssl s_client | openssl x509 -checkend`). Each check prints OK or FAIL, and the script ends with a RESULT line and exit code 0 or 1. Wrote a README in the same style as Project 1. Proved each failure path: `no-such-name.invalid` (DNS), port 81 (port check) and a 36500 day window (certificate).
 - Fix: Three slips. The shebang line was lost in a paste, so I re-added it with `sed`. A block I pasted below `exit "$FAILED"` never ran even though `bash -n` said "syntax ok", so I moved `exit` to the end. `nc -z` printed its own success line, so I redirected it to /dev/null.
 - Learned: `bash -n` checks syntax, not whether code runs. A check is only trusted after I have seen it fail. The exit code (0 or 1) is what cron or a pipeline reads. `-checkend` takes seconds, so days are multiplied by 86400.
+
+
+## Day 29 : Outage day, RCA #2
+
+- Did: Fixed the DevOps Park outage "works on the server, not from anywhere else". The staff portal on net_l1_server (10.0.0.1:8080) answered locally but timed out from net_l1_client. Ran `curl`, `ss -ltnp` and `iptables -S` read-only first, then fixed it and wrote RCA #2 in `rca/02-portal-unreachable.md`.
+- Fix: Two stacked faults. An INPUT rule dropped tcp 8080, so I deleted only that rule and kept the 9090 DROP. The portal was bound to 127.0.0.1 in `portal.conf`, so I changed it to 0.0.0.0 and restarted it with `start.sh`, which restarts only the portal.
+- Learned: `timed out` points to a dropped packet, while `refused` means a reply came back and nothing is listening. After I removed the DROP rule the error changed from timed out to refused, which exposed the second fault. A test on loopback bypasses both the firewall and the bind address, so test from a second machine. I bound to 0.0.0.0 rather than 10.0.0.1 so localhost keeps working.
